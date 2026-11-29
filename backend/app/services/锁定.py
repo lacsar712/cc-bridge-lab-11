@@ -15,16 +15,24 @@ from app.services.时间 import 此刻
 def 列表(走廊编号: str | None = None, 状态: str | None = None) -> list[dict]:
     conn = 连接()
     try:
-        sql = "SELECT * FROM 锁定收据 WHERE 1=1"
+        sql = (
+            "SELECT l.*, "
+            "(SELECT p.补证命运 FROM 证明单 p WHERE p.锁定编号=l.编号 AND p.状态='驳回' "
+            " ORDER BY p.核验于 DESC LIMIT 1) AS 补证命运 "
+            "FROM 锁定收据 l WHERE 1=1"
+        )
         args: list = []
         if 走廊编号:
-            sql += " AND 走廊编号=?"
+            sql += " AND l.走廊编号=?"
             args.append(走廊编号)
         if 状态:
-            sql += " AND 状态=?"
+            sql += " AND l.状态=?"
             args.append(状态)
-        sql += " ORDER BY 装载于 DESC, 编号 DESC"
-        return [dict(r) for r in conn.execute(sql, args).fetchall()]
+        sql += " ORDER BY l.装载于 DESC, l.编号 DESC"
+        rows = [dict(r) for r in conn.execute(sql, args).fetchall()]
+        for r in rows:
+            r["补证命运"] = r.get("补证命运") or ""
+        return rows
     finally:
         conn.close()
 
@@ -32,10 +40,18 @@ def 列表(走廊编号: str | None = None, 状态: str | None = None) -> list[d
 def 取(编号: str) -> dict:
     conn = 连接()
     try:
-        row = conn.execute("SELECT * FROM 锁定收据 WHERE 编号=?", (编号,)).fetchone()
+        row = conn.execute(
+            "SELECT l.*, "
+            "(SELECT p.补证命运 FROM 证明单 p WHERE p.锁定编号=l.编号 AND p.状态='驳回' "
+            " ORDER BY p.核验于 DESC LIMIT 1) AS 补证命运 "
+            "FROM 锁定收据 l WHERE l.编号=?",
+            (编号,),
+        ).fetchone()
         if not row:
             raise ValueError(f"锁定收据不存在：{编号}")
-        return dict(row)
+        out = dict(row)
+        out["补证命运"] = out.get("补证命运") or ""
+        return out
     finally:
         conn.close()
 

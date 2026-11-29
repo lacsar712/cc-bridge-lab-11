@@ -14,6 +14,7 @@ from app.services import 会话 as 会话服
 from app.services import 走廊 as 走廊服
 from app.services import 桥规 as 桥规服
 from app.services import 证明 as 证明服
+from app.services import 命运 as 命运服
 from app.services import 统计 as 统计服
 from app.services import 说明 as 说明服
 from app.services import 贯验 as 贯验服
@@ -193,6 +194,17 @@ def api_proofs(request: web.Request):
 
 
 @_safe
+def api_proofs_fate(request: web.Request):
+    return {
+        "终驳": 命运服.终驳集合(),
+        "可补": 命运服.可补集合(),
+        "终驳账册": 命运服.终驳账册(),
+        "驳回影归档": 命运服.驳回影归档(),
+        "对账": 命运服.对账(),
+    }
+
+
+@_safe
 def api_proof_verify(request: web.Request, body: dict):
     账号 = _账号(request)
     return 证明服.核验(body, 账号)
@@ -290,6 +302,7 @@ def 创建应用() -> web.Application:
     app.router.add_post("/api/locks/fixture", api_lock_fixture)
     app.router.add_post("/api/locks/note", api_lock_note)
     app.router.add_get("/api/proofs", api_proofs)
+    app.router.add_get("/api/proofs/fate", api_proofs_fate)
     app.router.add_post("/api/proofs/verify", api_proof_verify)
     app.router.add_get("/api/mints", api_mints)
     app.router.add_post("/api/mints", api_mint_add)

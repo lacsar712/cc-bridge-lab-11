@@ -21,6 +21,8 @@ def 改(键: str, 值: str) -> dict:
     值 = 值.strip()
     if not 键:
         raise ValueError("规则键不能空")
+    if 键 == "驳回补证命运" and 值 != "终驳":
+        raise ValueError("驳回补证命运已钉死为终驳，不可改为可补")
     conn = 连接()
     try:
         row = conn.execute("SELECT * FROM 桥规 WHERE 键=?", (键,)).fetchone()

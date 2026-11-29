@@ -18,6 +18,8 @@ def 概览() -> dict:
             "锁定已铸": c("SELECT COUNT(*) FROM 锁定收据 WHERE 状态='已铸'"),
             "锁定回退": c("SELECT COUNT(*) FROM 锁定收据 WHERE 状态='超时回退'"),
             "证明通过": c("SELECT COUNT(*) FROM 证明单 WHERE 状态='通过'"),
+            "证明终驳": c("SELECT COUNT(*) FROM 证明单 WHERE 状态='驳回' AND 补证命运='终驳'"),
+            "终驳锁定": c("SELECT COUNT(*) FROM 锁定收据 WHERE 状态='驳回'"),
             "铸入条数": c("SELECT COUNT(*) FROM 铸入账 WHERE 状态='已铸入'"),
             "回退待办": c("SELECT COUNT(*) FROM 回退匣 WHERE 状态='待回退'"),
             "贯验落差": c("SELECT COUNT(*) FROM 贯验报告 WHERE 结论='落差'"),

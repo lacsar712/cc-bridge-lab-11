@@ -17,11 +17,12 @@ async function refresh() {
 async function main() {
   await mountShell("回退");
   const candidates = (await api("/api/locks")).列表.filter((x) => ["待证", "已证", "驳回"].includes(x.状态));
+  const 终驳 = (await api("/api/proofs/fate")).终驳;
   document.getElementById("main").innerHTML = `
     <div class="panel">
       <h2>回退操作</h2>
       <div class="row">
-        <label>锁定编号<select id="锁定">${candidates.map((c) => `<option value="${esc(c.编号)}">${esc(c.编号)} · ${esc(c.状态)}</option>`).join("")}</select></label>
+        <label>锁定编号<select id="锁定">${candidates.map((c) => `<option value="${esc(c.编号)}">${esc(c.编号)} · ${esc(c.状态)}${终驳.includes(c.编号) ? " · 终驳" : ""}</option>`).join("")}</select></label>
         <label>原因<input id="原因" value="人工入匣" /></label>
         <button id="manual">手工入匣</button>
         <button class="次" id="scan">扫描超时</button>

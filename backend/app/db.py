@@ -12,9 +12,10 @@ from pathlib import Path
 
 def 连接() -> sqlite3.Connection:
     数据目录.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(库路径)
+    conn = sqlite3.connect(库路径, timeout=10)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 10000")
     return conn
 
 
@@ -63,8 +64,31 @@ CREATE TABLE IF NOT EXISTS 证明单 (
   见证摘要 TEXT NOT NULL,
   核验人 TEXT NOT NULL,
   状态 TEXT NOT NULL,
+  补证命运 TEXT NOT NULL DEFAULT '',
   核验于 TEXT NOT NULL,
   备注 TEXT NOT NULL DEFAULT '',
+  FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
+);
+
+-- 切流账册：终驳指纹唯一落账，凭此拒回刷。仅终驳锁定入册。
+CREATE TABLE IF NOT EXISTS 终驳账册 (
+  锁定编号 TEXT PRIMARY KEY,
+  证明编号 TEXT NOT NULL,
+  终驳指纹 TEXT NOT NULL,
+  核验人 TEXT NOT NULL,
+  落账于 TEXT NOT NULL,
+  FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
+);
+
+-- 旁路归档：驳回影单列，不并入现行证明联查。
+CREATE TABLE IF NOT EXISTS 驳回影归档 (
+  编号 TEXT PRIMARY KEY,
+  锁定编号 TEXT NOT NULL,
+  证明编号 TEXT NOT NULL,
+  默克尔根 TEXT NOT NULL,
+  见证摘要 TEXT NOT NULL,
+  补证命运 TEXT NOT NULL,
+  归档于 TEXT NOT NULL,
   FOREIGN KEY (锁定编号) REFERENCES 锁定收据(编号)
 );
 
@@ -121,12 +145,21 @@ CREATE TABLE IF NOT EXISTS 装载批 (
 """
 
 
+def _补列(conn: sqlite3.Connection, 表: str, 列: str, 定义: str) -> None:
+    已有 = {r["name"] for r in conn.execute(f"PRAGMA table_info({表})").fetchall()}
+    if 列 not in 已有:
+        conn.execute(f"ALTER TABLE {表} ADD COLUMN {列} {定义}")
+
+
 def 建表(conn: sqlite3.Connection | None = None) -> None:
     own = conn is None
     if own:
         conn = 连接()
     assert conn is not None
     conn.executescript(SCHEMA)
+    # 旧库升级：证明单补「补证命运」，历史驳回单回填为终驳（形钉死后的默认）。
+    _补列(conn, "证明单", "补证命运", "TEXT NOT NULL DEFAULT ''")
+    conn.execute("UPDATE 证明单 SET 补证命运='终驳' WHERE 状态='驳回' AND 补证命运=''")
     conn.commit()
     if own:
         conn.close()

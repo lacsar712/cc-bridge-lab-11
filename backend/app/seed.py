@@ -16,6 +16,13 @@ def 确保种子() -> None:
     try:
         n = conn.execute("SELECT COUNT(*) AS c FROM 用户").fetchone()["c"]
         if n:
+            # 旧库补钉：桥规里缺「驳回补证命运」则补上，且值恒为终驳。
+            if not conn.execute("SELECT 1 FROM 桥规 WHERE 键='驳回补证命运'").fetchone():
+                conn.execute(
+                    "INSERT INTO 桥规(键, 值, 说明) VALUES (?,?,?)",
+                    ("驳回补证命运", "终驳", "钉死：证明驳回即终驳，不许补证；此规不可改"),
+                )
+                conn.commit()
             return
         conn.execute(
             "INSERT INTO 用户(账号, 密码, 显示名) VALUES (?, ?, ?)",
@@ -39,6 +46,7 @@ def 确保种子() -> None:
             ("超时自动入匣", "开", "超过走廊超时小时且未铸入则入回退匣"),
             ("贯验差额公差", "0.01", "双边贯验允许的金额浮差"),
             ("禁止混走廊铸入", "开", "铸入账必须落在锁定所属走廊"),
+            ("驳回补证命运", "终驳", "钉死：证明驳回即终驳，不许补证；此规不可改"),
         ]
         conn.executemany("INSERT INTO 桥规(键, 值, 说明) VALUES (?,?,?)", 规则)
 

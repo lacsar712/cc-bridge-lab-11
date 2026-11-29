@@ -44,6 +44,8 @@ def 检查见证(摘要: str) -> str:
 
 
 def 断言锁定可证(状态: str) -> None:
+    if 状态 == "驳回":
+        raise ValueError("锁定已终驳，禁止补证或再证")
     if 状态 != "待证":
         raise ValueError(f"只有待证锁定可核验证明，当前是 {状态}")
 

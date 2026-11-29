@@ -7,7 +7,15 @@ async function refresh() {
       <td><button class="次" data-id="${esc(r.编号)}" data-amt="${esc(r.金额)}" data-asset="${esc(r.资产符号)}">选用</button> ${esc(r.编号)}</td>
       <td>${esc(r.走廊编号)}</td>
       <td>${esc(r.金额)} ${esc(r.资产符号)}</td>
-    </tr>`).join("") || "<tr><td colspan=3>没有已证待铸</td></tr>";
+    </tr>`).join("") || "<tr><td colspan=4>没有已证待铸</td></tr>";
+  const rejected = (await api("/api/locks")).列表.filter((x) => x.状态 === "驳回");
+  document.getElementById("rejected").innerHTML = rejected.map((r) => `
+    <tr>
+      <td>${esc(r.编号)}</td><td>${esc(r.走廊编号)}</td>
+      <td>${esc(r.金额)} ${esc(r.资产符号)}</td>
+      <td>${badge(r.补证命运 || "终驳", window.__状态色)}</td>
+      <td>终驳不可铸入、不可补证</td>
+    </tr>`).join("") || "<tr><td colspan=5>暂无终驳锁定</td></tr>";
   const mints = (await api("/api/mints")).列表;
   document.getElementById("tb").innerHTML = mints.map((r) => `
     <tr>
@@ -35,6 +43,9 @@ async function main() {
     </div>
     <div class="panel"><h2>已证待铸</h2>
       <table><thead><tr><th>锁定</th><th>走廊</th><th>金额</th></tr></thead><tbody id="ready"></tbody></table>
+    </div>
+    <div class="panel"><h2>终驳锁定（不可铸入）</h2>
+      <table><thead><tr><th>锁定</th><th>走廊</th><th>金额</th><th>补证命运</th><th>说明</th></tr></thead><tbody id="rejected"></tbody></table>
     </div>
     <div class="panel"><h2>铸入账</h2>
       <table><thead><tr><th>编号</th><th>锁定</th><th>目标哈希</th><th>金额</th><th>状态</th><th>时间</th><th>操作</th></tr></thead><tbody id="tb"></tbody></table>

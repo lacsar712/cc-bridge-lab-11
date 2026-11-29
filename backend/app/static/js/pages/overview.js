@@ -16,7 +16,9 @@ async function main() {
       <td>${esc(r.铸入数)}</td>
     </tr>`).join("");
   box.innerHTML = `
-    <div class="panel"><h2>水位卡片</h2><div class="grid">${cards}</div></div>
+    <div class="panel"><h2>水位卡片</h2>
+      <p class="提示">形态：驳回即终驳 · 可补恒空 · 终驳影单列归档</p>
+      <div class="grid">${cards}</div></div>
     <div class="panel"><h2>走廊水位</h2>
       <table><thead><tr><th>编号</th><th>名称</th><th>状态</th><th>锁定数</th><th>锁定金额</th><th>铸入数</th></tr></thead>
       <tbody>${rows || "<tr><td colspan=6>暂无</td></tr>"}</tbody></table>
